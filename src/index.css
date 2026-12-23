@@ -3098,7 +3098,7 @@ p {
   fill: #374151;
 }
 
-/* ---------- Mascot: Tsar Samuil ---------- */
+/* ---------- Mascot: Shtarko the stork ---------- */
 .mascot-hello {
   display: flex;
   align-items: center;
@@ -3108,20 +3108,18 @@ p {
   position: relative;
   z-index: 1;
   flex: none;
-  width: 128px;
+  width: 112px;
   height: auto;
-  /* The beams end at the bubble's edge, so they reach over it. */
-  margin-right: -26px;
+  margin-right: 6px;
 }
 .mascot-bubble {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding: 12px 14px 12px 30px;
+  padding: 12px 14px;
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
-  animation: mascotZapped 5s ease-out infinite;
 }
 .mascot-bubble b {
   display: block;
@@ -3149,41 +3147,24 @@ p {
   transform-origin: 50% 100%;
   animation: mascotBreathe 3.2s ease-in-out infinite;
 }
-.mascot-head {
-  transform-origin: 50% 100%;
+.mascot .mascot-head {
+  /* Pivots where the neck meets the body. */
+  transform-box: view-box;
+  transform-origin: 64px 76px;
   animation: mascotHead 3.2s ease-in-out infinite;
 }
 .mascot .mascot-sway {
   transform-origin: 50% 0;
   animation: mascotSway 2.6s ease-in-out infinite;
 }
-.mascot-twinkle {
+.mascot-blink {
   transform-origin: center;
-  animation: mascotTwinkle 2.2s ease-in-out infinite;
+  animation: mascotBlink 4.2s linear infinite;
 }
-.mascot-glow {
-  transform-origin: center;
-  animation: mascotGlow 1.6s ease-in-out infinite;
-}
-.mascot .mascot-flare {
+.mascot-jaw {
   transform-box: view-box;
-  animation: mascotFlare 5s ease-in-out infinite;
-}
-.mascot-brows {
-  animation: mascotBrows 5s ease-in-out infinite;
-}
-.mascot-beam {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  animation: mascotBeam 5s ease-out infinite;
-}
-.mascot-lasers {
-  animation: mascotLasers 5s linear infinite;
-}
-.mascot .mascot-hit {
-  transform-box: view-box;
-  opacity: 0;
-  animation: mascotHit 5s ease-out infinite;
+  transform-origin: 82px 33px;
+  animation: mascotClap 5s linear infinite;
 }
 @keyframes mascotBreathe {
   0%, 100% { transform: scale(1, 1); }
@@ -3198,47 +3179,17 @@ p {
   0%, 100% { transform: rotate(-7deg); }
   50% { transform: rotate(7deg); }
 }
-@keyframes mascotTwinkle {
-  0%, 100% { opacity: 1; transform: scale(1) rotate(0); }
-  50% { opacity: 0.35; transform: scale(0.6) rotate(45deg); }
+@keyframes mascotBlink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
 }
-@keyframes mascotGlow {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.25); opacity: 1; }
-}
-/* The flare flickers, then flares up wide as the lasers fire (at 62% of the 5 s cycle). */
-@keyframes mascotFlare {
-  0%, 56%, 100% { transform: scale(1, 1); opacity: 0.85; }
-  28% { transform: scale(0.75, 1); opacity: 0.6; }
-  62%, 80% { transform: scale(1.8, 1.4); opacity: 1; }
-}
-@keyframes mascotBrows {
-  0%, 56%, 86%, 100% { transform: translateY(0); }
-  60%, 82% { transform: translateY(1.5px); }
-}
-@keyframes mascotBeam {
-  0%, 60% { stroke-dashoffset: 1; }
-  68%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes mascotLasers {
-  0%, 59% { opacity: 0; }
-  61%, 82% { opacity: 1; }
-  90%, 100% { opacity: 0; }
-}
-@keyframes mascotHit {
-  0%, 66% { opacity: 0; transform: scale(0.2) rotate(0); }
-  70% { opacity: 1; transform: scale(1.25) rotate(20deg); }
-  82% { opacity: 1; transform: scale(0.9) rotate(45deg); }
-  90%, 100% { opacity: 0; transform: scale(0.4) rotate(60deg); }
-}
-/* The bubble glows pink for a moment when the lasers hit it. */
-@keyframes mascotZapped {
-  0%, 67%, 100% { border-color: var(--border); box-shadow: none; }
-  70% { border-color: rgba(255, 59, 107, 0.7); box-shadow: 0 0 22px -4px rgba(255, 59, 107, 0.55); }
+/* A quick burst of beak claps, then a rest. */
+@keyframes mascotClap {
+  0%, 60%, 65%, 70%, 75%, 80%, 100% { transform: rotate(0); }
+  62.5%, 67.5%, 72.5%, 77.5% { transform: rotate(11deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mascot *,
-  .mascot-bubble {
+  .mascot * {
     animation: none !important;
   }
 }

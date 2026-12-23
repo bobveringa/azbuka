@@ -71,12 +71,12 @@ export function Home({
           {count >= goal ? (
             <>
               <b lang="bg">Браво!</b>
-              <span>Today’s goal is done. The tsar is pleased.</span>
+              <span>Today’s goal is done. Shtarko is clapping for you.</span>
             </>
           ) : done === 0 ? (
             <>
               <b lang="bg">Здравей!</b>
-              <span>I’m Tsar Samuil. Let’s learn the azbuka.</span>
+              <span>I’m Shtarko the stork. Let’s learn the azbuka.</span>
             </>
           ) : (
             <>
