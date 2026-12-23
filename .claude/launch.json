@@ -1,0 +1,50 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "8765",
+        "--strictPort"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "phone",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "phone"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "dev-alt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "8766",
+        "--strictPort"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "dev-3",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "8767",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 8767
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "app.azbuka.learn",
+  "appName": "Azbuka",
+  "webDir": "dist",
+  "backgroundColor": "#0b0a14",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" }
+  }
+}
