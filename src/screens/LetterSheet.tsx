@@ -1,8 +1,9 @@
 import { Icon } from '../components/Icon'
 import { Recorder } from '../components/Recorder'
-import { Pronounce } from '../components/Pronounce'
+import { SayIt } from '../components/Speaking'
 import { Mixed, SpeakButton } from '../components/ui'
 import { GROUPS, LETTERS, LETTER_BY_LOWER, isVowel, vowelPartner } from '../data/letters'
+import { stressed } from '../data/words'
 import { MAX_BOX, mixupsFor, stat, useProgress } from '../lib/progress'
 
 export function LetterDetail({ lower, onPractice, onNav }: { lower: string; onPractice: () => void; onNav: (l: string) => void }) {
@@ -49,8 +50,8 @@ export function LetterDetail({ lower, onPractice, onNav }: { lower: string; onPr
         <span className="example-emoji">{l.emoji}</span>
         <div className="example-body">
           <div className="example-word" lang="bg">
-            {[...l.word].map((c, k) => (
-              <span key={k} className={c.toLowerCase() === l.lower ? 'hl' : ''}>
+            {(stressed(l.word).match(/.\u0301?/gu) ?? []).map((c, k) => (
+              <span key={k} className={c[0].toLowerCase() === l.lower ? 'hl' : ''}>
                 {c}
               </span>
             ))}
@@ -77,7 +78,7 @@ export function LetterDetail({ lower, onPractice, onNav }: { lower: string; onPr
       )}
       <div className="detail-section">
         <span className="eyebrow">Say the word</span>
-        <Pronounce target={l.word} compact />
+        <SayIt key={l.word} target={l.word} compact />
       </div>
       {mixups.length > 0 && (
         <div className="detail-section">

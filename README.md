@@ -72,14 +72,14 @@ The Android version comes from `package.json`. Use plain `1.2.3` versions, with 
 ## What's inside
 
 - **The path**: sections of dots on the Home screen, each dot a short lesson that builds on the ones before. Each dot explains something, then has you hear it, say it and type it, and gives 1 to 3 stars. You can tap ahead to skip dots you already know. Each section opens with a short overview of what it teaches; the Sections screen shows the plan for all of them.
-  1. **Learn to Read** (25 dots): two letters per dot, plus capitals, names, handwriting and first sentences.
+  1. **Learn to Read** (26 dots): two letters per dot, plus stress and sound changes, capitals, names, handwriting and first sentences.
   2. **First Words** (15 dots): greetings, family, food, animals and a first chat, with grammar: pronouns, съм, той/тя/то, не and ли, and adjectives that match.
   3. **Numbers and Plurals** (12 dots): 0 to 100, plurals, един/една/едно, два/две and the counted form, имам/има, and prices in euro.
   4. Planned: The and This, Doing Things, Out and About, About Me, Everyday Conversations.
 - **Word cards**: every new word gets a card like a letter's, with its example sentence (tap to hear it) and, once genders are taught, a той, тя or то badge. Explanation cards can carry a table of forms and a small animated illustration (`src/components/Art.tsx`).
 - **Alphabet**: all 30 letters with sound, example word, audio, slow audio and a "say the word" mic check.
 - **Practice modes**: Smart review (spaced repetition on your weakest letters), Vowels, Speak, Hear a letter, Hear a word, Recognize, Listen, Spell, Read words, Word meanings (the words from dots you've finished).
-- **Question types**: letter → sound, sound → letter, listen → letter or word, hear and type a letter or word, find the vowels, match pairs (sounds, capitals or handwriting), read a word, spell a word, build a word from its letters or a sentence from its words, fill the gap in a sentence, copy between capitals, small letters and handwriting, say a word or sentence out loud (checked by speech recognition; where that isn't available, speaking is left out), what a word or sentence means and how to say it in Bulgarian, match words to their meaning, pick the missing word (съм, си or е; един or една), and whether a noun is той, тя or то.
+- **Question types**: letter → sound, sound → letter, listen → letter or word, hear and type a letter or word, find the vowels, tap the stressed vowel, match pairs (sounds, capitals or handwriting), read a word, spell a word, build a word from its letters or a sentence from its words, fill the gap in a sentence, copy between capitals, small letters and handwriting, say a word or sentence out loud (checked by speech recognition; where that can't check Bulgarian, such as on iPhones and iPads, you record yourself and compare with the model, unscored), what a word or sentence means and how to say it in Bulgarian, match words to their meaning, pick the missing word (съм, си or е; един or една), and whether a noun is той, тя or то.
 - **Built-in Bulgarian phonetic keyboard** (or your phone's own keyboard, in Settings). On a computer, QWERTY keys map phonetically (`w`→в, `y`→ъ, `[`→ш, `` ` ``→ч …).
 - **Progress**: Leitner-box spaced repetition per letter, XP, daily goal and streak, stored in the browser (localStorage).
 
@@ -87,7 +87,7 @@ The Android version comes from `package.json`. Use plain `1.2.3` versions, with 
 
 Azbuka plays bundled MP3s from `public/audio`. `src/data/audioManifest.json` maps each text to its clip.
 Settings › Pronunciation audio controls playback speed. Mic-based pronunciation checking uses speech recognition
-on supported browsers and Android.
+on supported browsers and Android. Elsewhere, you record yourself and compare; those recordings never leave the device.
 
 ## Adding more practice
 
@@ -97,7 +97,7 @@ on supported browsers and Android.
   in handwriting and type, or `['pick-gap', 6, 'sentences']` to pick the missing word of six sentences. Add `tips` for explanation cards, with `rows` for a table
   and `art` for an illustration. Set `type: 'grammar'` to colour the dot as a grammar dot. Never reuse or rename an id, because progress is saved under it.
 - **A section**: fill in the `lessons` of a coming-soon section in `SECTIONS`, and keep its `learn` and `grammar` lists in step with what it teaches.
-- **Words**: add a row to `src/data/words.ts`, and an example to `EXAMPLES` there for its card. A noun that gender drills may use goes in `GENDERS`.
+- **Words**: add a row to `src/data/words.ts`, and an example to `EXAMPLES` there for its card. With two vowels or more, also add it to `STRESSED` with a mark on the stressed vowel. A noun that gender drills may use goes in `GENDERS`.
   Sentences go in `RAW_SENTENCES`, with the word to leave out for "fill the gap" and, for "pick the missing word", the wrong choices.
   For grammar sentences, add a short explanation as the sixth field. It appears after both kinds of gap exercise.
   Until a word has a clip, "hear it and type it" becomes "spell it".
@@ -110,8 +110,10 @@ on supported browsers and Android.
 - `src/data/course.ts`: the dots of the path
 - `src/lib/lesson.ts`: turns a dot into exercises
 - `src/lib/quiz.ts`: question types and session building
+- `src/lib/sounds.ts`: how letters change sound in a word, to explain spellings that follow the ear
 - `src/lib/progress.ts`: progress, spaced repetition, settings
 - `src/lib/speech.ts`: bundled pronunciation playback and speech recognition
+- `src/lib/recorder.ts`: records the learner's voice, to compare with the model
 - `src/lib/native.ts`: the phone-app parts (back button, native speech recognition); does nothing in a browser
 - `src/components/Questions.tsx`, `Arrange.tsx`, `FindVowels.tsx`, `Speaking.tsx`: the exercise UIs
 - `src/screens/*`: Home (with the path), DotSheet, Alphabet, Practice, Progress, Session, Settings

@@ -74,7 +74,7 @@ export function SpeakButton({
 
 /** Text that may hold Bulgarian words: marks each Cyrillic run as Bulgarian, so it gets the Bulgarian letter shapes. */
 export function Mixed({ text }: { text: string }) {
-  return text.split(/([Ѐ-ӿ]+(?:[\s.,…?!-]+[Ѐ-ӿ]+)*)/).map((part, i) =>
+  return text.split(/([\u0301Ѐ-ӿ]+(?:[\s.,…?!-]+[\u0301Ѐ-ӿ]+)*)/).map((part, i) =>
     i % 2 ? (
       <span key={i} lang="bg">
         {part}

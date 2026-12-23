@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon'
 import { MODES, type ModeId } from '../lib/quiz'
-import { recognitionSupported } from '../lib/speech'
+import { canPractiseSpeaking } from '../lib/speech'
 
 export function Practice({ onStart }: { onStart: (m: ModeId) => void }) {
   const [smart, ...rest] = MODES
@@ -23,7 +23,7 @@ export function Practice({ onStart }: { onStart: (m: ModeId) => void }) {
         </span>
       </button>
       <div className="modes">
-        {rest.filter((m) => m.id !== 'speak' || recognitionSupported).map((m) => {
+        {rest.filter((m) => m.id !== 'speak' || canPractiseSpeaking()).map((m) => {
           return (
             <button key={m.id} className="mode" style={{ ['--h' as string]: m.hue }} onClick={() => onStart(m.id)}>
               <span className="mode-icon">

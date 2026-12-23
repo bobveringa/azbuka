@@ -3,16 +3,19 @@ import { Icon } from './Icon'
 import { SpeakButton } from './ui'
 import { isNative } from '../lib/native'
 import { record, recordingSupported, type Recording } from '../lib/recorder'
-import { stopAudio } from '../lib/speech'
+import { playRecording, stopAudio } from '../lib/speech'
 
-const MAX_MS = 3000
+/** Time to say it: 3 seconds, or more for a sentence. */
+const maxMs = (say: string) => Math.max(3000, 2000 + say.length * 150)
 
-/** Say it, then hear yourself next to the model. For sounds too short for speech recognition to judge. */
-export function Recorder({ say }: { say: string }) {
+/** Say it, then hear yourself next to the model. For when speech recognition can't judge it: single sounds, or no Bulgarian on this device. */
+export function Recorder({ say, compact, onRecorded }: { say: string; compact?: boolean; onRecorded?: () => void }) {
   const [state, setState] = useState<'idle' | 'starting' | 'recording' | 'playing' | 'done' | 'blocked'>(recordingSupported ? 'idle' : 'blocked')
   const rec = useRef<Recording | null>(null)
   const url = useRef<string | null>(null)
-  const audio = useRef<HTMLAudioElement | null>(null)
+  const stopPlayback = useRef<(() => void) | null>(null)
+  /** Counts playbacks, so one that was cut off doesn't end the next. */
+  const plays = useRef(0)
   const alive = useRef(true)
 
   useEffect(() => {
@@ -20,7 +23,7 @@ export function Recorder({ say }: { say: string }) {
     return () => {
       alive.current = false
       rec.current?.stop()
-      audio.current?.pause()
+      stopPlayback.current?.()
       if (url.current) URL.revokeObjectURL(url.current)
       url.current = null
     }
@@ -28,27 +31,20 @@ export function Recorder({ say }: { say: string }) {
 
   const playBack = () => {
     if (!url.current) return
-    stopAudio()
-    audio.current?.pause()
-    const a = new Audio(url.current)
-    audio.current = a
-    const finish = () => {
-      if (alive.current && audio.current === a) setState('done')
-    }
-    a.onended = finish
-    a.onerror = finish
+    const play = ++plays.current
     setState('playing')
-    a.play().catch(finish)
+    stopPlayback.current = playRecording(url.current, () => {
+      if (alive.current && play === plays.current) setState((s) => (s === 'playing' ? 'done' : s))
+    })
   }
 
   const toggle = async () => {
     if (state === 'recording') return rec.current?.stop()
     if (state === 'starting') return
     stopAudio() // so the mic doesn't hear the model
-    audio.current?.pause()
     setState('starting')
     try {
-      const r = await record(MAX_MS)
+      const r = await record(maxMs(say))
       rec.current = r
       if (!alive.current) return r.stop()
       setState('recording')
@@ -59,8 +55,10 @@ export function Recorder({ say }: { say: string }) {
       }
       if (url.current) URL.revokeObjectURL(url.current)
       url.current = result
-      if (result) playBack()
-      else setState('idle')
+      if (result) {
+        playBack()
+        onRecorded?.()
+      } else setState('idle')
     } catch {
       if (alive.current) setState('blocked')
     }
@@ -77,10 +75,10 @@ export function Recorder({ say }: { say: string }) {
 
   const recording = state === 'recording'
   return (
-    <div className="pron">
+    <div className={`pron ${compact ? 'pron--compact' : ''}`}>
       <button className={`mic ${recording ? 'is-listening' : ''}`} onClick={() => void toggle()} aria-label={recording ? 'Stop recording' : 'Record yourself'}>
         <span className="mic-pulse" />
-        <Icon name="mic" size={32} />
+        <Icon name="mic" size={compact ? 24 : 32} />
       </button>
       <div className="pron-text" aria-live="polite">
         {recording && <span className="pron-status">Say it now… tap again to stop</span>}

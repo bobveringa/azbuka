@@ -1,6 +1,6 @@
 // Small pieces shared by the exercises.
 import { LETTER_BY_LOWER } from '../data/letters'
-import { isSentence, type Sentence, type Word } from '../data/words'
+import { isSentence, stressed, type Sentence, type Word } from '../data/words'
 import { soundLabel } from '../lib/quiz'
 import { Mixed } from './ui'
 
@@ -35,7 +35,7 @@ export const explainWord = (w: Word) =>
     </>
   ) : (
     <>
-      <b lang="bg">{w.bg}</b> ({w.latin}) means “{isSentence(w) ? w.en : w.en.split(',')[0]}”
+      <b lang="bg">{stressed(w.bg)}</b> ({w.latin}) means “{isSentence(w) ? w.en : w.en.split(',')[0]}”
     </>
   )
 

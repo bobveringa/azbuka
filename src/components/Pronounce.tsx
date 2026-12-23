@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { isNative } from '../lib/native'
-import { listen, pronunciationScore, recognitionSupported, type ListenHandle } from '../lib/speech'
+import { listen, pronunciationScore, stopCheckingSpeech, type ListenHandle } from '../lib/speech'
 
 export type PronounceResult = { score: number; heard: string }
 
 const ERRORS: Record<string, string> = {
   'not-allowed': `Microphone access was blocked. Allow it in your ${isNative ? 'phone’s app' : 'browser'} settings.`,
-  'service-not-allowed': `Speech recognition isn’t available ${isNative ? 'on this phone' : 'in this browser'}.`,
+  'service-not-allowed': `Bulgarian speech can’t be checked ${isNative ? 'on this phone' : 'in this browser'}.`,
   'no-speech': 'I didn’t hear anything. Tap the mic and try again.',
   'no-match': 'I didn’t catch that. Tap the mic and try again.',
   'audio-capture': 'No microphone was found.',
@@ -29,7 +29,7 @@ export function Pronounce({
   target: string
   onResult?: (r: PronounceResult) => void
   /** Called with the reason when speech can't be checked on this device right now. */
-  onUnavailable?: (reason: string) => void
+  onUnavailable: (reason: string) => void
   compact?: boolean
 }) {
   const [state, setState] = useState<'idle' | 'listening' | 'done' | 'error'>('idle')
@@ -44,9 +44,6 @@ export function Pronounce({
     setResult(null)
     return () => handle.current?.stop()
   }, [target])
-
-  if (!recognitionSupported)
-    return <p className="muted small">Pronunciation checking needs Chrome, Edge or Safari.</p>
 
   const start = () => {
     if (state === 'listening') {
@@ -68,9 +65,14 @@ export function Pronounce({
         if (errored) return
         errored = true
         if (e === 'aborted') return
-        if (onUnavailable && DEAD_ENDS.includes(e)) return onUnavailable(ERRORS[e])
-        if (e === 'no-match') misses.current++
-        setError(misses.current >= 3 ? `${ERRORS[e]} If this keeps happening, check that you’re online and that your phone’s speech recognition supports Bulgarian.` : (ERRORS[e] ?? 'Something went wrong. Try again.'))
+        if (DEAD_ENDS.includes(e)) {
+          // Being offline can pass; the others won't.
+          if (e !== 'network') stopCheckingSpeech()
+          return onUnavailable(ERRORS[e])
+        }
+        if (e === 'no-match' && ++misses.current >= 3)
+          return onUnavailable('I still didn’t catch that. Check that you’re online and that your phone’s speech recognition supports Bulgarian.')
+        setError(ERRORS[e] ?? 'Something went wrong. Try again.')
         setState((s) => (s === 'done' ? s : 'error'))
       },
       onEnd: () => setState((s) => (s === 'listening' ? 'idle' : s)),

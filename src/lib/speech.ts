@@ -1,5 +1,6 @@
 import manifest from '../data/audioManifest.json'
 import { isNative, nativeListen } from './native'
+import { recordingSupported } from './recorder'
 
 let baseRate = Number(localStorage.getItem('bg-learn:rate') ?? '0.9')
 export const getRate = () => baseRate
@@ -51,6 +52,18 @@ export function stopAudio() {
   current = null
 }
 
+/** Plays the learner's own recording. Like a clip, it stops when anything else starts playing. Returns a way to stop it. */
+export function playRecording(url: string, onEnd: () => void) {
+  stopAudio()
+  const a = new Audio(url)
+  current = a
+  a.onended = onEnd
+  a.onpause = onEnd
+  a.onerror = onEnd
+  a.play().catch(onEnd)
+  return () => a.pause()
+}
+
 /** Like `speak`, but stays silent instead of complaining when there is nothing to play. */
 export function speakIfPossible(text: string) {
   if (canPlay(text)) speak(text)
@@ -92,7 +105,18 @@ const SRCtor: (new () => SR) | undefined =
       (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition)
     : undefined
 
-export const recognitionSupported = isNative || !!SRCtor
+let checkable = isNative || !!SRCtor
+
+/** Whether speech can be checked here, as far as we know. Safari has speech recognition but only says it lacks Bulgarian once you try. */
+export const canCheckSpeech = () => checkable
+
+/** Speech can't be checked on this device after all. Holds until the app is reopened. */
+export function stopCheckingSpeech() {
+  checkable = false
+}
+
+/** Speaking is either checked, or recorded to compare with the model. */
+export const canPractiseSpeaking = () => checkable || recordingSupported
 
 export interface ListenHandle {
   stop(): void

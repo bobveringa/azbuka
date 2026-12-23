@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Toggle, SpeakButton } from '../components/ui'
 import { updateSettings, useProgress } from '../lib/progress'
-import { getRate, recognitionSupported, setRate } from '../lib/speech'
+import { recordingSupported } from '../lib/recorder'
+import { canCheckSpeech, getRate, setRate } from '../lib/speech'
 
 export function Settings() {
   const { settings } = useProgress()
@@ -32,7 +33,12 @@ export function Settings() {
         <div className="settings-test">
           <SpeakButton text="Здравей! Аз уча българската азбука." label="Test audio" size="sm" />
         </div>
-        {!recognitionSupported && <p className="muted small">Pronunciation checking isn’t available in this browser.</p>}
+        {!canCheckSpeech() && (
+          <p className="muted small">
+            Bulgarian speech can’t be checked on this device.
+            {recordingSupported && ' In speaking exercises, you record yourself and compare instead.'}
+          </p>
+        )}
       </div>
 
       <div className="card">

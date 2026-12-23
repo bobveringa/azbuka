@@ -1,4 +1,4 @@
-import { transliterate } from './letters'
+import { isVowel, transliterate } from './letters'
 
 /** Themes a word lesson can be built from. */
 export type Topic = 'people' | 'numbers' | 'food' | 'animals' | 'town'
@@ -253,6 +253,38 @@ const RAW: [string, string, string, Topic?][] = [
 ]
 
 export const WORDS: Word[] = RAW.map(([bg, en, emoji, topic]) => ({ bg, en, emoji, latin: transliterate(bg), topic }))
+
+// Where the stress falls, for every word above with two vowels or more. Bulgarian spelling doesn't show it.
+// Checked against Wiktionary. The mark goes right after the stressed vowel.
+const STRESS_MARK = '\u0301'
+const STRESSED: Record<string, string> = Object.fromEntries(
+  `
+ма́ма та́тко кола́ вода́ око́ ухо́ ко́тка ку́че ри́ба ме́чка жа́ба зе́бра жира́ф ти́гър ми́шка пти́ца бана́н я́бълка я́года лимо́н
+дома́т карто́ф си́рене мля́ко яйце́ кафе́ ви́но то́рта пи́ца ба́ница цве́те дърво́ слъ́нце луна́ звезда́ море́ о́гън къ́ща хоте́л такси́
+метро́ ма́са кни́га телефо́н му́зика фу́тбол чадъ́р ша́пка юмру́к гъ́ба фе́я пи́ле шофьо́р сърце́ у́тро ю́ни ча́о здраве́й благодаря́
+оби́чам ща́стие Со́фия Бълга́рия мо́ля ни́е жена́ момче́ моми́че ба́ба добре́ прия́тел едно́ че́тири се́дем о́сем де́вет де́сет
+су́па сала́та месо́ би́ра раки́я мусака́ ори́з сладоле́д коко́с муха́ кра́ва овца́ пчела́ мра́вка за́ек паза́р музе́й теа́тър ки́но
+рестора́нт биле́т апте́ка у́лица и́зход а́том ма́йка ръка́ коса́ уста́ вя́тър хо́ра хоро́ ла́мпа ля́то зи́ма ча́ша цена́ ме́сец
+си́ньо актьо́р йо́гурт анана́с елха́ игла́ ъ́гъл йо́га райо́н Ива́н Мари́я Ва́рна Пло́вдив
+здраве́йте дови́ждане мерси́ извине́те ви́е баща́ сестра́ дя́до кашкава́л кра́ставица голя́м ма́лък ху́бав какво́ къде́ кога́
+и́скам и́мам ня́мам ну́ла едина́десет двана́десет трина́десет четирина́десет петна́десет шестна́десет седемна́десет осемна́десет
+деветна́десет два́десет три́десет четири́десет петдесе́т е́вро ко́лко чове́к дете́
+ко́тки ку́чета я́бълки дома́ти яйца́ кафе́та кни́ги ма́си сто́лове телефо́ни биле́ти градове́ прия́тели деца́
+`
+    .trim()
+    .split(/\s+/)
+    .map((w) => [w.replace(STRESS_MARK, ''), w]),
+)
+
+/** The word with a mark on its stressed vowel: вода is вода́. Words with one vowel, and anything not in the list, stay as they are. */
+export const stressed = (bg: string): string => STRESSED[bg] ?? bg
+
+/** Position of the stressed vowel, or -1 when it isn't known. */
+export function stressAt(bg: string): number {
+  if (STRESSED[bg]) return STRESSED[bg].indexOf(STRESS_MARK) - 1
+  const vowels = [...bg.toLowerCase()].flatMap((c, i) => (isVowel(c) ? [i] : []))
+  return vowels.length === 1 ? vowels[0] : -1
+}
 
 // [Bulgarian, English, emoji, missing word, wrong choices, explanation of the answer].
 // A sentence without wrong choices is never used to pick a word. Lessons refer to a sentence by its Bulgarian text.

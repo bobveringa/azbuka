@@ -1,10 +1,10 @@
 // Turns a dot from src/data/course.ts into a list of cards and exercises.
 import { isVowel, VOWELS } from '../data/letters'
 import { LESSONS, lessonById, lettersUpTo, sectionOf, sentencesBefore, wordsBefore, type Drill, type Lesson } from '../data/course'
-import { SENTENCE_BY_BG, WORDS, WORD_BY_BG, genderOf, isSentence, type Sentence, type Word } from '../data/words'
+import { SENTENCE_BY_BG, WORDS, WORD_BY_BG, genderOf, isSentence, stressed, type Sentence, type Word } from '../data/words'
 import { getState, pickLetters } from './progress'
 import { audible, letterOptions, newId, shuffle, soundLabel, vowelHunt, wordOptions, wordsWith, type Kind, type Question } from './quiz'
-import { canPlay, recognitionSupported } from './speech'
+import { canPlay, canPractiseSpeaking } from './speech'
 
 // ---------- Recipes: which exercises a dot ends with ----------
 
@@ -73,6 +73,8 @@ const toSentences = (list: string[]) => list.flatMap((s) => SENTENCE_BY_BG[s] ??
 const fits: Partial<Record<Kind, (w: Word) => boolean>> = {
   'pick-gap': (w) => isSentence(w) && !!w.options?.length,
   'fill-gap': isSentence,
+  // Only words with a choice of vowels, that can be heard.
+  'find-stress': (w) => stressed(w.bg) !== w.bg && canPlay(w.bg),
   'pick-gender': (w) => !!genderOf(w.bg),
   'match-words': (w) => !isSentence(w),
 }
@@ -218,8 +220,8 @@ export function buildLesson(id: string): Question[] {
           break
         }
         case 'speak-word': {
-          // Speaking is only asked for when it can be checked.
-          const word = recognitionSupported ? nextItem() : null
+          // Speaking is only asked for when it can be checked or recorded.
+          const word = canPractiseSpeaking() ? nextItem() : null
           if (word) qs.push({ id: qid, kind, word, look })
           break
         }
@@ -228,6 +230,7 @@ export function buildLesson(id: string): Question[] {
           if (word && isSentence(word)) qs.push({ id: qid, kind, word })
           break
         }
+        case 'find-stress':
         case 'arrange':
         case 'spell-word': {
           const word = nextItem()

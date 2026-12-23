@@ -5,13 +5,13 @@ import { copied, shown, soundLabel, type Look } from '../lib/quiz'
 import { useProgress, type Mixup } from '../lib/progress'
 import { speak, speakIfPossible } from '../lib/speech'
 import { sfx } from '../lib/sfx'
-import { gapped, isSentence } from '../data/words'
+import { soundSlips } from '../lib/sounds'
+import { gapped, isSentence, stressed } from '../data/words'
 import { Keyboard, type Caps } from './Keyboard'
-import { SpeakButton } from './ui'
-import { Pronounce } from './Pronounce'
+import { Mixed, SpeakButton } from './ui'
 import { Icon } from './Icon'
 import { GapFeedback, LetterPair, explainLetter, explainWord, lettersIn } from './explain'
-import { SkipSpeaking } from './Speaking'
+import { SayIt, SkipSpeaking } from './Speaking'
 
 export interface Answer {
   correct: boolean
@@ -25,6 +25,8 @@ export interface Answer {
   /** Short explanation shown in the feedback bar. */
   detail: React.ReactNode
   skipped?: boolean
+  /** Practised but not judged, so it doesn't count towards accuracy or stars. */
+  unscored?: boolean
   /** Heading of the feedback bar, instead of the usual praise or “Not quite”. */
   title?: string
 }
@@ -38,7 +40,7 @@ const isHand = (look?: Look) => (look === 'hand' ? 'hand' : '')
 /** A word or sentence, big. */
 export function BigWord({ text, look }: { text: string; look?: Look }) {
   return (
-    <div className={`hero-word ${isHand(look)} ${text.length > 8 ? 'is-long' : ''}`} lang="bg">
+    <div className={`hero-word ${isHand(look)} ${text.replace(/\u0301/g, '').length > 8 ? 'is-long' : ''}`} lang="bg">
       {shown(text, look)}
     </div>
   )
@@ -217,7 +219,7 @@ function TypingInput({
 }
 
 /** The sound to type: plays once by itself, then on demand, also slowly. */
-function HearIt({ text, big }: { text: string; big?: boolean }) {
+export function HearIt({ text, big }: { text: string; big?: boolean }) {
   return (
     <div className={`listen-pair ${big ? 'listen-pair--big' : ''}`}>
       <SpeakButton text={text} size="xl" autoPlay />
@@ -322,6 +324,8 @@ export function SpellWord({ q, answered, onAnswer }: Props<Extract<Question, { k
     const ok = value === target
     // Choosing a listed alternative (e.g. една for едно) isn't evidence of a letter mix-up.
     const wrongForm = q.kind === 'fill-gap' && q.word.options?.some((option) => option.toLowerCase() === value)
+    // Spelled the way it sounds, such as вуда for вода: still wrong, but not a letter they don't know.
+    const slips = heard ? soundSlips(q.word.bg, value) : null
     // Progress is about letters, so a capital where a small one belongs doesn't count against the letter.
     const pairs = chars.map((c, i) => [c.toLowerCase(), typed[i]?.toLowerCase()]).filter(([c]) => L(c))
     const wrong = pairs.filter(([c, t]) => c !== t).map(([c]) => c)
@@ -335,9 +339,19 @@ export function SpellWord({ q, answered, onAnswer }: Props<Extract<Question, { k
     onAnswer({
       correct: ok,
       right: ok && hints === 0 ? [...new Set(right)] : [],
-      wrong: wrongForm ? [] : [...new Set(wrong)],
-      mixups: wrongForm ? [] : mixups,
-      detail: q.kind === 'fill-gap' ? <GapFeedback sentence={q.word} /> : explainWord(q.word),
+      wrong: wrongForm || slips ? [] : [...new Set(wrong)],
+      mixups: wrongForm || slips ? [] : mixups,
+      title: slips ? 'So close!' : undefined,
+      detail:
+        q.kind === 'fill-gap' ? (
+          <GapFeedback sentence={q.word} />
+        ) : slips ? (
+          <>
+            You wrote what you heard. <Mixed text={slips.join(' ')} /> <span className="feedback-example">{explainWord(q.word)}</span>
+          </>
+        ) : (
+          explainWord(q.word)
+        ),
     })
     speakIfPossible(q.word.bg)
   }
@@ -427,7 +441,7 @@ export function ReadWord({ q, answered, onAnswer }: Props<Extract<Question, { ki
     <>
       <p className="q-prompt">How do you read this{q.word.isSound ? '' : ' word'}?</p>
       <div className="q-hero">
-        <BigWord text={q.word.bg} look={q.look} />
+        <BigWord text={answered ? stressed(q.word.bg) : q.word.bg} look={q.look} />
         {answered && (
           <div className="reveal">
             {!q.word.isSound && (
@@ -486,13 +500,13 @@ export function SpeakWord({ q, answered, onAnswer }: Props<Extract<Question, { k
   const letters = useMemo(() => lettersIn(q.word), [q.word])
   const unit = isSentence(q.word) ? 'sentence' : 'word'
   useEffect(() => setTries(0), [q.id])
-  // Set when speech can't be checked here right now, with the reason.
-  const [unavailable, setUnavailable] = useState<string | null>(null)
+  // Set once they've recorded themselves, where speech can't be checked.
+  const [recorded, setRecorded] = useState(false)
   return (
     <>
       <p className="q-prompt">Say this {unit} out loud</p>
       <div className="q-hero">
-        <BigWord text={q.word.bg} look={q.look} />
+        <BigWord text={stressed(q.word.bg)} look={q.look} />
         {settings.showLatin && <div className="hero-hint">{q.word.latin}</div>}
         <div className="reveal">
           <span className="word-emoji">{q.word.emoji}</span> “{q.word.en}”
@@ -500,12 +514,11 @@ export function SpeakWord({ q, answered, onAnswer }: Props<Extract<Question, { k
         </div>
       </div>
       <div className="q-bottom">
-        {!answered && unavailable && <p className="muted small rec-blocked">{unavailable}</p>}
-        {!answered && !unavailable && (
-          <Pronounce
+        {!answered && (
+          <SayIt
             key={q.id}
             target={q.word.bg}
-            onUnavailable={setUnavailable}
+            onRecorded={() => setRecorded(true)}
             onResult={(r) => {
               const n = tries + 1
               setTries(n)
@@ -517,7 +530,17 @@ export function SpeakWord({ q, answered, onAnswer }: Props<Extract<Question, { k
             }}
           />
         )}
-        {!answered && <SkipSpeaking onAnswer={onAnswer} label={unavailable ? 'Skip speaking for now' : undefined} />}
+        {!answered && !recorded && <SkipSpeaking onAnswer={onAnswer} />}
+        {!answered && recorded && (
+          <button
+            className="btn btn--primary btn--block"
+            onClick={() =>
+              onAnswer({ correct: true, right: [], wrong: [], unscored: true, title: 'Good practice!', detail: <>You practised saying <b lang="bg">{q.word.bg}</b>. This one isn’t scored.</> })
+            }
+          >
+            Done
+          </button>
+        )}
       </div>
     </>
   )

@@ -24,7 +24,7 @@ export function Alphabet({ onLetter }: { onLetter: (l: string) => void }) {
         </button>
         {GROUPS.map((g) => (
           <button key={g.id} className={`filter ${filter === g.id ? 'is-on' : ''}`} style={{ ['--h' as string]: g.hue }} onClick={() => setFilter(g.id)}>
-            {g.title}
+            {g.short ?? g.title}
           </button>
         ))}
       </div>

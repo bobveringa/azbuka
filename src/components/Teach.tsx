@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { LETTER_BY_LOWER, isVowel } from '../data/letters'
 import type { Row, Tip } from '../data/course'
-import { EXAMPLES, PRONOUN, genderOf } from '../data/words'
+import { EXAMPLES, PRONOUN, genderOf, stressed } from '../data/words'
 import { soundLabel, type Card, type Question } from '../lib/quiz'
 import { useProgress } from '../lib/progress'
 import { canPlay, speak } from '../lib/speech'
@@ -58,7 +58,7 @@ function TeachCard({ card, autoplay }: { card: Card; autoplay: boolean }) {
           )}
           <span className="teach-emoji">{w.emoji}</span>
           <div className={`hero-word ${w.bg.length > 8 ? 'is-long' : ''}`} lang="bg">
-            {w.bg}
+            {stressed(w.bg)}
           </div>
           <div className="muted">
             {w.latin} · {w.en}
@@ -92,7 +92,7 @@ function TeachCard({ card, autoplay }: { card: Card; autoplay: boolean }) {
           <div className="lesson-example">
             <span className="example-emoji">{l.emoji}</span>
             <span>
-              <b lang="bg">{l.word}</b>{' '}
+              <b lang="bg">{stressed(l.word)}</b>{' '}
               <span className="muted">
                 · {l.wordLatin} · {l.meaning}
               </span>

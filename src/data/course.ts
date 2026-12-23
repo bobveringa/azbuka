@@ -109,7 +109,7 @@ const LEARN_TO_READ: Lesson[] = [
     tips: [
       {
         title: 'Read as it’s written',
-        body: 'In Bulgarian, each letter has its own sound, so once you know the letters you can read almost anything. А and М look and sound like English. Together they make your first word.',
+        body: 'Bulgarian is written almost the way it sounds, so once you know the letters you can read nearly anything. А and М look and sound like English. Together they make your first word.',
         tiles: [{ text: 'мама', label: 'mom' }],
       },
     ],
@@ -129,6 +129,15 @@ const LEARN_TO_READ: Lesson[] = [
           { text: 'а', label: 'aaa' },
           { text: 'о', label: 'ooo' },
           { text: 'е', label: 'eh' },
+        ],
+      },
+      {
+        title: 'One vowel is stronger',
+        body: 'In a word with more than one vowel, one of them is stressed: a bit longer and louder. In this app a small line shows which one. Everyday Bulgarian leaves the line out.',
+        layout: 'pair',
+        tiles: [
+          { text: 'ко́тка', label: 'KOT-ka', say: 'котка' },
+          { text: 'око́', label: 'o-KO', say: 'око' },
         ],
       },
     ],
@@ -181,6 +190,11 @@ const LEARN_TO_READ: Lesson[] = [
           { text: 'в', label: 'not b, but v', say: 'въ' },
         ],
       },
+      {
+        title: 'A quiet в',
+        body: 'At the end of a word, в loses its buzz and sounds like an f. You write нов but say “nof”.',
+        tiles: [{ text: 'нов', label: 'sounds like nof' }],
+      },
     ],
   },
   { id: 'dot-sr', title: 'С and Р', face: 'С Р', letters: ['с', 'р'], words: ['море', 'сок', 'нос'] },
@@ -232,6 +246,11 @@ const LEARN_TO_READ: Lesson[] = [
     words: ['метро', 'вход', 'кино', 'ресторант', 'море', 'вино'],
     tips: [
       {
+        title: 'Letters that go quiet',
+        body: 'You saw that в sounds like f at the end of a word. It does that before a quiet sound like х too. And д at the end of a word sounds like т. So вход has two surprises.',
+        tiles: [{ text: 'вход', label: 'sounds like fhot' }],
+      },
+      {
         title: 'Out on the street',
         body: 'Signs are written in capitals. You know enough letters to read these.',
         tiles: [
@@ -262,7 +281,7 @@ const LEARN_TO_READ: Lesson[] = [
     tips: [
       {
         title: 'Twins that swap',
-        body: 'Say “б” and “п”: your mouth does the same, but only б buzzes. At the end of a word, the buzz goes away. You write град but say “grat”.',
+        body: 'Say “б” and “п”: your mouth does the same, but only б buzzes. г and к are twins too, and so are д and т. At the end of a word, the buzz goes away. You write град but say “grat”.',
         tiles: [
           { text: 'б', label: 'buzzes', say: 'бъ' },
           { text: 'п', label: 'quiet', say: 'пъ' },
@@ -288,6 +307,37 @@ const LEARN_TO_READ: Lesson[] = [
           { text: 'ъ', label: 'closed' },
         ],
       },
+    ],
+  },
+  {
+    id: 'dot-stress',
+    title: 'Strong and lazy vowels',
+    face: 'а́',
+    about: 'Hear which vowel is stressed, and what happens to the others.',
+    words: ['вода', 'маса', 'луна', 'котка', 'музика', 'кола', 'банан', 'театър', 'ръка', 'домат'],
+    tips: [
+      {
+        title: 'Find the strong vowel',
+        body: 'The stress can fall anywhere, and the spelling doesn’t show it. So learn it with the word: listen for the vowel that is longer and louder.',
+        rows: [
+          { bg: 'му́зика', say: 'музика', en: 'at the start', mark: 'у́' },
+          { bg: 'теа́тър', say: 'театър', en: 'in the middle', mark: 'а́' },
+          { bg: 'луна́', say: 'луна', en: 'at the end', mark: 'а́' },
+        ],
+      },
+      {
+        title: 'Lazy vowels',
+        body: 'Vowels without stress get lazy. а drifts towards ъ, and о drifts towards у. The spelling stays the same, so you may hear something like у and still write о.',
+        rows: [
+          { bg: 'ма́са', say: 'маса', en: 'the last а is close to ъ', mark: 'а' },
+          { bg: 'вода́', say: 'вода', en: 'the о leans towards у', mark: 'о' },
+        ],
+      },
+    ],
+    drills: [
+      ['find-stress', 5, 'words'],
+      ['dictate-word', 4, 'words'],
+      ['speak-word', 2, 'words'],
     ],
   },
   { id: 'dot-mix-2', title: 'Mix: whole words', face: '★', type: 'mix', about: 'Everything so far, with more whole words.', words: ['театър', 'пазар', 'зима', 'хотел', 'книга'] },
@@ -411,7 +461,21 @@ const LEARN_TO_READ: Lesson[] = [
     face: '30',
     type: 'mix',
     about: 'You’ve met the whole alphabet. Show it!',
-    words: ['телефон', 'музика', 'книга', 'чадър', 'къща'],
+    words: ['телефон', 'хляб', 'книга', 'чадър', 'зъб'],
+    tips: [
+      {
+        title: 'Six pairs of twins',
+        body: 'Now you know them all. At the end of a word, or right before a quiet consonant, the buzzing twin sounds like the quiet one. It can go the other way too: футбол sounds like “fudbol”. The spelling never changes.',
+        rows: [
+          { bg: 'хляб', en: 'б sounds like п', mark: 'б' },
+          { bg: 'Пло́вдив', say: 'Пловдив', en: 'the last в sounds like ф', mark: 'в' },
+          { bg: 'сняг', en: 'г sounds like к', mark: 'г' },
+          { bg: 'град', en: 'д sounds like т', mark: 'д' },
+          { bg: 'мъж', en: 'ж sounds like ш', mark: 'ж' },
+          { bg: 'аз', en: 'з sounds like с', mark: 'з' },
+        ],
+      },
+    ],
     drills: [
       ['match', 2, 'review'],
       ['dictate-letter', 5, 'review'],
@@ -1229,7 +1293,7 @@ export const SECTIONS: Section[] = [
     title: 'Learn to Read',
     about: 'All 30 letters, in print, capitals and handwriting.',
     art: 'book',
-    learn: ['All 30 letters and their sounds', 'Capitals, small letters and handwriting', 'Read signs, names and a menu'],
+    learn: ['All 30 letters and their sounds', 'Which vowel is stressed, and how sounds shift', 'Capitals, small letters and handwriting', 'Read signs, names and a menu'],
     lessons: LEARN_TO_READ,
   },
   {

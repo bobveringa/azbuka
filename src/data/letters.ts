@@ -22,6 +22,8 @@ export interface Letter {
 export interface Group {
   id: GroupId
   title: string
+  /** A shorter title for tight spots, like the filters on the alphabet screen. */
+  short?: string
   subtitle: string
   description: string
   hue: number
@@ -52,6 +54,7 @@ export const GROUPS: Group[] = [
   {
     id: 'unique',
     title: 'The special ones',
+    short: 'Special',
     subtitle: 'Sounds English writes with two letters',
     description: 'Ж, Ц, Ч, Ш, Щ, Ю and Я pack a whole sound into one letter, and Ъ is the famous Bulgarian vowel.',
     hue: 335,

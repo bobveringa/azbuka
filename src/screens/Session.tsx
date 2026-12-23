@@ -4,6 +4,7 @@ import { ListenLetter, ListenWord, Match, PickLetter, PickSound, ReadWord, Speak
 import { Arrange } from '../components/Arrange'
 import { MatchWords, Meaning, PickGap, PickGender, Translate } from '../components/WordQuestions'
 import { FindVowels } from '../components/FindVowels'
+import { FindStress } from '../components/FindStress'
 import { Teach } from '../components/Teach'
 import { Ring } from '../components/ui'
 import { LETTER_BY_LOWER } from '../data/letters'
@@ -48,6 +49,13 @@ export function Session({ mode, onExit, onAgain, onNext }: { mode: ModeId; onExi
       if (a.skipped) {
         // Can't speak now means not for the rest of this round either, unless speaking is all there is.
         if (mode !== 'speak') setQueue((qs) => qs.filter((x, i) => i <= idx || !isSpeaking(x)))
+        return
+      }
+      if (a.unscored) {
+        // Counts as practice for the day, with the XP of any attempt, but says nothing about accuracy.
+        sfx('correct')
+        recordAnswer([], false)
+        setResults((r) => ({ ...r, xp: r.xp + 2 }))
         return
       }
       sfx(a.correct ? 'correct' : 'wrong')
@@ -153,6 +161,7 @@ export function Session({ mode, onExit, onAgain, onNext }: { mode: ModeId; onExi
         {q.kind === 'read-word' && <ReadWord q={q} {...props} />}
         {q.kind === 'listen-word' && <ListenWord q={q} {...props} />}
         {q.kind === 'find-vowels' && <FindVowels q={q} {...props} />}
+        {q.kind === 'find-stress' && <FindStress q={q} {...props} />}
         {q.kind === 'arrange' && <Arrange q={q} {...props} />}
         {(q.kind === 'spell-word' || q.kind === 'dictate-word' || q.kind === 'copy-word' || q.kind === 'fill-gap') && <SpellWord q={q} {...props} />}
         {q.kind === 'speak-word' && <SpeakWord q={q} {...props} />}
@@ -225,7 +234,7 @@ function Results({
   onNext?: () => void
 }) {
   const acc = results.total ? results.correct / results.total : 0
-  const title = acc >= 0.9 ? 'Outstanding!' : acc >= 0.7 ? 'Well done!' : acc >= 0.5 ? 'Good effort!' : 'Keep going!'
+  const title = !results.total ? 'Good practice!' : acc >= 0.9 ? 'Outstanding!' : acc >= 0.7 ? 'Well done!' : acc >= 0.5 ? 'Good effort!' : 'Keep going!'
   return (
     <div className="results">
       <div className="results-burst" aria-hidden="true">
@@ -247,12 +256,14 @@ function Results({
       <h1 className="results-title">{title}</h1>
       <p className="muted">{info.title} complete</p>
       <div className="results-stats">
-        <div className="stat-card">
-          <Ring value={acc} size={72}>
-            <b>{Math.round(acc * 100)}%</b>
-          </Ring>
-          <span className="stat-label">Accuracy</span>
-        </div>
+        {results.total > 0 && (
+          <div className="stat-card">
+            <Ring value={acc} size={72}>
+              <b>{Math.round(acc * 100)}%</b>
+            </Ring>
+            <span className="stat-label">Accuracy</span>
+          </div>
+        )}
         <div className="stat-card">
           <div className="stat-big">+{results.xp}</div>
           <span className="stat-label">XP earned</span>

@@ -2,7 +2,7 @@ import { CONFUSABLE, CONSONANTS, LETTER_BY_LOWER, VOWELS, isVowel } from '../dat
 import { LESSONS, lessonById, type Tip } from '../data/course'
 import { WORDS, WORD_BY_BG, type Sentence, type Word } from '../data/words'
 import { ALL_LOWERS, getState, mixupPairs, mixupsFor, pickLetters, stat } from './progress'
-import { canPlay, recognitionSupported } from './speech'
+import { canPlay, canPractiseSpeaking } from './speech'
 
 /** How something is written: in capitals, in small letters, by hand, or as a name that gets one capital. */
 export type Look = 'caps' | 'small' | 'hand' | 'name'
@@ -29,6 +29,8 @@ export type Question =
   | { id: number; kind: 'dictate-word'; word: Word }
   | { id: number; kind: 'listen-word'; word: Word; options: Word[] }
   | { id: number; kind: 'find-vowels'; cells: string[]; word: Word | null }
+  /** Hear a word, tap its stressed vowel. */
+  | { id: number; kind: 'find-stress'; word: Word }
   // See it written one way, type it another way.
   | { id: number; kind: 'copy-letter'; letter: string; look: Look }
   | { id: number; kind: 'copy-word'; word: Word; look: Look }
@@ -63,7 +65,7 @@ export interface Mode {
 export const MODES: Mode[] = [
   { id: 'smart', title: 'Smart review', blurb: 'A mix of everything, focused on your weakest letters', kinds: ['pick-sound', 'pick-letter', 'listen-letter', 'type-letter', 'match', 'read-word', 'spell-word'], icon: 'sparkles', hue: 265 },
   { id: 'vowels', title: 'Vowels', blurb: 'Spot them, hear them, say them and type them', kinds: ['find-vowels', 'listen-letter', 'dictate-letter', 'speak-word'], icon: 'music', hue: 335 },
-  { id: 'speak', title: 'Speak', blurb: 'Say words out loud and get feedback', kinds: ['speak-word'], icon: 'mic', hue: 10 },
+  { id: 'speak', title: 'Speak', blurb: 'Say words out loud and hear how close you are', kinds: ['speak-word'], icon: 'mic', hue: 10 },
   { id: 'dictate', title: 'Hear a letter', blurb: 'Hear a sound, type its letter', kinds: ['dictate-letter'], icon: 'ear', hue: 180 },
   { id: 'dictate-words', title: 'Hear a word', blurb: 'Hear a word, type the whole word', kinds: ['dictate-word'], icon: 'keyboard', hue: 230 },
   { id: 'recognize', title: 'Recognize', blurb: 'See a letter, pick its sound, and match pairs', kinds: ['pick-sound', 'pick-letter', 'match'], icon: 'eye', hue: 200 },
@@ -238,8 +240,8 @@ export function buildSession(mode: ModeId, length = 12): Question[] {
     // Avoid two match rounds per session and listening to the silent soft sign.
     if (kind === 'match' && (matchUsed || pool.length < 4)) kind = 'pick-sound'
     if ((kind === 'listen-letter' || kind === 'dictate-letter') && letter === 'ь') kind = 'pick-letter'
-    // Speaking is only asked for when it can be checked.
-    if (kind === 'speak-word' && !recognitionSupported) kind = 'read-word'
+    // Speaking is only asked for when it can be checked or recorded.
+    if (kind === 'speak-word' && !canPractiseSpeaking()) kind = 'read-word'
     const id = newId()
     switch (kind) {
       case 'pick-sound':
@@ -280,6 +282,7 @@ export function buildSession(mode: ModeId, length = 12): Question[] {
         qs.push({ id, kind, ...vowelHunt(VOWELS, i % 2 === 1) })
         break
       // Only dots on the path use these.
+      case 'find-stress':
       case 'copy-letter':
       case 'copy-word':
       case 'arrange':
